@@ -416,7 +416,10 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
 
         setContentView(mLayout);
 
-        setWindowStyle(false);
+        // Pinball-on-Android: upstream SDL calls setWindowStyle(false) here. That queues a switch
+        // to windowed mode which runs after MainActivity.onResume() has made the game immersive
+        // full screen, and showed the status and navigation bars again on top of the game.
+        // MainActivity manages full screen itself (onResume() and onWindowFocusChanged()).
 
         getWindow().getDecorView().setOnSystemUiVisibilityChangeListener(this);
 

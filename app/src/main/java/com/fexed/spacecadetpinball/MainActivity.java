@@ -60,10 +60,6 @@ public class MainActivity extends SDLActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Android 15+ always lays apps out edge-to-edge: keep the game and its on-screen controls
-        // clear of the system bars and display cutouts, with black behind the bars as before.
-        mLayout.setBackgroundColor(Color.BLACK);
-        SystemBarInsets.padToSafeArea(mLayout);
         File filesDir = getFilesDir();
         copyAssets(filesDir);
         initNative(filesDir.getAbsolutePath() + "/");
@@ -84,12 +80,7 @@ public class MainActivity extends SDLActivity {
         }
 
         mBinding = ActivityMainBinding.inflate(getLayoutInflater(), mLayout, false);
-
-        RelativeLayout.LayoutParams layoutParams = new RelativeLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-        layoutParams.addRule(RelativeLayout.CENTER_IN_PARENT, RelativeLayout.TRUE);
-        mLayout.addView(mBinding.getRoot(), layoutParams);
-
-        mBinding.getRoot().bringToFront();
+        setUpGameLayout(mLayout, mBinding.getRoot());
 
         bottomSheetBehavior = BottomSheetBehavior.from(mBinding.bottomsheet);
         bottomSheetBehavior.setState(BottomSheetBehavior.STATE_HIDDEN);
@@ -211,6 +202,23 @@ public class MainActivity extends SDLActivity {
         firebaseAnalytics.logEvent(FirebaseAnalytics.Event.APP_OPEN, null);
     }
 
+    /**
+     * Puts the on-screen controls on top of SDL's surface, in SDL's layout. Android 15+ always lays
+     * apps out edge-to-edge, so both are kept inside the part of the screen that is not covered by
+     * the system bars or a display cutout, with black behind those.
+     */
+    static void setUpGameLayout(ViewGroup sdlLayout, View controls) {
+        sdlLayout.setBackgroundColor(Color.BLACK);
+        SystemBarInsets.padToSafeArea(sdlLayout);
+        // No CENTER_IN_PARENT rule here: RelativeLayout centers a child within its full size and
+        // ignores its padding, so the controls would sit halfway between the two bars - partly
+        // behind the navigation bar when it is taller than the status bar. Without any rule, a
+        // MATCH_PARENT child fills exactly the padded (safe) area.
+        RelativeLayout.LayoutParams layoutParams = new RelativeLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        sdlLayout.addView(controls, layoutParams);
+        controls.bringToFront();
+    }
+
     private void copyAssets(File filesDir) {
         if (!new File(filesDir, "PINBALL.DAT").exists()) {
             AssetManager assetManager = getAssets();
@@ -243,6 +251,14 @@ public class MainActivity extends SDLActivity {
         WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
         controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
         controller.hide(WindowInsetsCompat.Type.systemBars());
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        // Hide the system bars again whenever the game gets the focus back, e.g. after a dialog,
+        // the notification shade or the recent apps screen.
+        if (hasFocus) setFullscreen();
     }
 
     private final StateHelper.IStateListener mStateListener = new StateHelper.IStateListener() {
