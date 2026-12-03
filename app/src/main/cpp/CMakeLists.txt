@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10.2)
+cmake_minimum_required(VERSION 3.22)
 set(CMAKE_CXX_STANDARD 11)
 project(SpaceCadetPinball)
 
@@ -127,10 +127,32 @@ set(SOURCE_FILES
 
 add_library(SpaceCadetPinball SHARED ${SOURCE_FILES})
 
-include_directories(
-        ${CMAKE_CURRENT_SOURCE_DIR}/SDL/include
-        ${CMAKE_CURRENT_SOURCE_DIR}/SDL_mixer/include)
+# The SDL2 and SDL2_mixer targets export their own (generated) include directories,
+# which SpaceCadetPinball picks up through target_link_libraries below.
+
+# SDL2: only the shared library is needed by the app
+set(SDL_SHARED ON CACHE BOOL "" FORCE)
+set(SDL_STATIC OFF CACHE BOOL "" FORCE)
+set(SDL_TEST OFF CACHE BOOL "" FORCE)
+set(SDL_TESTS OFF CACHE BOOL "" FORCE)
+set(SDL2_DISABLE_INSTALL ON CACHE BOOL "" FORCE)
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/SDL)
+
+# SDL2_mixer: the game only plays WAV sound effects natively (music is played from Java),
+# so, like the original build, only WAVE support is compiled in. Fewer decoders = less attack surface.
+set(SDL2MIXER_VENDORED OFF CACHE BOOL "" FORCE)
+set(SDL2MIXER_INSTALL OFF CACHE BOOL "" FORCE)
+set(SDL2MIXER_SAMPLES OFF CACHE BOOL "" FORCE)
+set(SDL2MIXER_CMD OFF CACHE BOOL "" FORCE)
+set(SDL2MIXER_WAVE ON CACHE BOOL "" FORCE)
+set(SDL2MIXER_FLAC OFF CACHE BOOL "" FORCE)
+set(SDL2MIXER_GME OFF CACHE BOOL "" FORCE)
+set(SDL2MIXER_MOD OFF CACHE BOOL "" FORCE)
+set(SDL2MIXER_MP3 OFF CACHE BOOL "" FORCE)
+set(SDL2MIXER_MIDI OFF CACHE BOOL "" FORCE)
+set(SDL2MIXER_OPUS OFF CACHE BOOL "" FORCE)
+set(SDL2MIXER_VORBIS OFF CACHE STRING "" FORCE)
+set(SDL2MIXER_WAVPACK OFF CACHE BOOL "" FORCE)
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/SDL_mixer)
 
 find_library(log-lib log)

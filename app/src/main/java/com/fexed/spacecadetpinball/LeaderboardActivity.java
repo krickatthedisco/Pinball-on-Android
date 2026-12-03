@@ -1,5 +1,6 @@
 package com.fexed.spacecadetpinball;
 
+import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -34,11 +35,14 @@ public class LeaderboardActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Edge-to-edge (mandatory on Android 15+), with system bar icons matching the theme
+        EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
         Objects.requireNonNull(getSupportActionBar()).hide();
         mBinding = ActivityLeaderboardBinding.inflate(getLayoutInflater());
         View view = mBinding.getRoot();
         setContentView(view);
+        SystemBarInsets.fitRootToSafeArea(view);
         LinearLayoutManager recyclerLayoutManager = new LinearLayoutManager(this);
         mBinding.list.setLayoutManager(recyclerLayoutManager);
         HighScoreHandler.leaderboardActivity = this;

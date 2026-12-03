@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup rules for Android 6 - 11 (see data_extraction_rules.xml for Android 12+). -->
+<full-backup-content>
+    <include domain="sharedpref" path="com.fexed.spacecadetpinball.xml" />
+</full-backup-content>

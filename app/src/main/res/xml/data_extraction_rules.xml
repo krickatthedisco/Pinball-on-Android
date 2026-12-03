@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup / device-transfer rules (Android 12+). Only the app preferences (settings, username,
+     high score) are worth keeping; the game data in files/ is re-extracted from the APK on launch. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="com.fexed.spacecadetpinball.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="com.fexed.spacecadetpinball.xml" />
+    </device-transfer>
+</data-extraction-rules>

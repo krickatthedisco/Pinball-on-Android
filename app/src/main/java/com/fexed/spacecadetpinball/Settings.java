@@ -1,10 +1,13 @@
 package com.fexed.spacecadetpinball;
 
+import androidx.activity.EdgeToEdge;
+import androidx.activity.SystemBarStyle;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Looper;
@@ -44,10 +47,14 @@ public class Settings extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Edge-to-edge (mandatory on Android 15+): the dark action bar extends behind the status
+        // bar, so keep light status bar icons; the content is kept clear of the system bars.
+        EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT));
         super.onCreate(savedInstanceState);
         mBinding = ActivitySettingsBinding.inflate(getLayoutInflater());
         View view = mBinding.getRoot();
         setContentView(view);
+        SystemBarInsets.fitRootToSafeArea(view);
         if (PrefsHelper.getUsername(null) != null) {
             HighScoreHandler.postScore(getApplicationContext(), false);
         }
