@@ -7,4 +7,15 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- On-screen buttons of the game screen -->
+    <color name="flipper_button_fill">#E6302552</color>
+    <color name="flipper_button_fill_pressed">#F25E3F99</color>
+    <color name="tilt_button_fill">#D9221F33</color>
+    <color name="tilt_button_fill_pressed">#E63E3A5C</color>
+    <color name="tilt_button_stroke">#FF8C7AB5</color>
+    <color name="plunger_button_fill">#FF3A2E09</color>
+    <color name="plunger_button_fill_pressed">#FF756019</color>
+    <color name="plunger_button_stroke">#FFD4AF37</color>
+    <color name="game_button_ripple">#40FFFFFF</color>
 </resources>

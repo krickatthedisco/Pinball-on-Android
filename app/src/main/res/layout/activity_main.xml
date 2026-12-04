@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The controls of the game screen, laid out over the game (see MainActivity.setUpGameLayout()).
+     This is the portrait arrangement. In landscape, GameControls applies the constraints of
+     activity_main_land_constraints.xml to these same views: keep the two files in step. -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -7,92 +10,236 @@
     tools:visibility="visible">
 
     <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/controls"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        tools:context=".MainActivity"
-        tools:background="@color/black">
+        tools:background="@color/black"
+        tools:context=".MainActivity">
 
-        <LinearLayout
-            android:id="@+id/linearLayout"
+        <!-- Where the game draws the table. The game scales its picture to fit the screen and
+             centres it. In portrait, SDLSurface has it render 1.65 times as wide as the screen, so
+             that the table alone fills the width (the score panel is off screen): the table is then
+             416 * 1.65 / 600 = 1.144 times as tall as the screen is wide. -->
+        <Space
+            android:id="@+id/gameArea"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:orientation="horizontal"
             app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintDimensionRatio="H,1:1.144"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/missiontxt">
+            app:layout_constraintTop_toTopOf="parent" />
 
-            <Button
-                android:id="@+id/left"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@android:color/transparent"
-                android:gravity="bottom|left"
-                android:paddingLeft="64dp"
-                android:text="@string/left"
-                android:textColor="@color/white" />
+        <!-- The flipper and tilt buttons go in controlsArea, right below the table. They always get
+             at least controls_min_height at the bottom of the screen though, over the bottom of the
+             table on a short screen. -->
+        <Space
+            android:id="@+id/belowGame"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/controls_gap"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/gameArea" />
 
-            <Button
-                android:id="@+id/right"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@android:color/transparent"
-                android:gravity="bottom|right"
-                android:paddingRight="64dp"
-                android:text="@string/right"
-                android:textColor="@color/white" />
-        </LinearLayout>
+        <Space
+            android:id="@+id/controlsMinHeight"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/controls_min_height"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
 
-        <Button
+        <androidx.constraintlayout.widget.Barrier
+            android:id="@+id/controlsTop"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:barrierDirection="top"
+            app:constraint_referenced_ids="belowGame,controlsMinHeight" />
+
+        <Space
+            android:id="@+id/controlsArea"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginBottom="@dimen/controls_gap"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHeight_max="@dimen/controls_max_height"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/controlsTop"
+            app:layout_constraintVertical_bias="0" />
+
+        <!-- For landscape only: the columns left and right of the game -->
+        <Space
+            android:id="@+id/leftOfGame"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <Space
+            android:id="@+id/minLeftColumn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <androidx.constraintlayout.widget.Barrier
+            android:id="@+id/leftColumnEnd"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:barrierDirection="end"
+            app:constraint_referenced_ids="leftOfGame,minLeftColumn" />
+
+        <Space
+            android:id="@+id/rightOfGame"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <Space
+            android:id="@+id/minRightColumn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <androidx.constraintlayout.widget.Barrier
+            android:id="@+id/rightColumnStart"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:barrierDirection="start"
+            app:constraint_referenced_ids="rightOfGame,minRightColumn" />
+
+        <!-- The flipper buttons, side by side, filling controlsArea above the tilt buttons -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/left"
+            style="@style/Widget.SpaceCadetPinball.FlipperButton"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginStart="@dimen/controls_margin"
+            android:layout_marginEnd="@dimen/controls_half_gap"
+            android:layout_marginBottom="@dimen/controls_gap"
+            android:text="@string/left"
+            app:layout_constraintBottom_toTopOf="@id/tilt_left"
+            app:layout_constraintEnd_toStartOf="@id/right"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/controlsArea"
+            app:layout_goneMarginBottom="0dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/right"
+            style="@style/Widget.SpaceCadetPinball.FlipperButton"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginStart="@dimen/controls_half_gap"
+            android:layout_marginEnd="@dimen/controls_margin"
+            android:layout_marginBottom="@dimen/controls_gap"
+            android:text="@string/right"
+            app:layout_constraintBottom_toTopOf="@id/tilt_right"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/left"
+            app:layout_constraintTop_toTopOf="@id/controlsArea"
+            app:layout_goneMarginBottom="0dp" />
+
+        <!-- The tilt buttons, in a row below the flipper buttons -->
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/tilt_left"
-            style="@style/Widget.AppCompat.Button.Borderless"
-            android:layout_width="60dp"
-            android:layout_height="0dp"
+            style="@style/Widget.SpaceCadetPinball.TiltButton"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/tilt_button_height"
+            android:layout_marginStart="@dimen/controls_margin"
+            android:layout_marginEnd="@dimen/controls_half_gap"
             android:text="@string/tilt"
-            android:textColor="@color/white"
-            android:textSize="12sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/tilt_right" />
+            app:icon="@drawable/ic_tilt_left"
+            app:iconGravity="textStart"
+            app:layout_constraintBottom_toBottomOf="@id/controlsArea"
+            app:layout_constraintEnd_toStartOf="@id/tilt_bottom"
+            app:layout_constraintStart_toStartOf="parent" />
 
-        <Button
-            android:id="@+id/tilt_right"
-            style="@style/Widget.AppCompat.Button.Borderless"
-            android:layout_width="60dp"
-            android:layout_height="120dp"
-            android:text="@string/tilt"
-            android:textColor="@color/white"
-            android:textSize="12sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
-
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/tilt_bottom"
-            style="@style/Widget.AppCompat.Button.Borderless"
+            style="@style/Widget.SpaceCadetPinball.TiltButton"
             android:layout_width="0dp"
-            android:layout_height="60dp"
-            android:layout_marginStart="32dp"
-            android:layout_marginEnd="32dp"
+            android:layout_height="@dimen/tilt_button_height"
+            android:layout_marginStart="@dimen/controls_half_gap"
+            android:layout_marginEnd="@dimen/controls_half_gap"
             android:text="@string/tilt"
-            android:textColor="@color/white"
-            android:textSize="12sp"
-            app:layout_constraintBottom_toBottomOf="@+id/tilt_left"
-            app:layout_constraintEnd_toStartOf="@+id/tilt_right"
-            app:layout_constraintStart_toEndOf="@+id/tilt_left" />
+            app:icon="@drawable/ic_tilt_up"
+            app:iconGravity="textStart"
+            app:layout_constraintBottom_toBottomOf="@id/controlsArea"
+            app:layout_constraintEnd_toStartOf="@id/tilt_right"
+            app:layout_constraintStart_toEndOf="@id/tilt_left" />
 
-        <Button
-            android:id="@+id/plunger"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/tilt_right"
+            style="@style/Widget.SpaceCadetPinball.TiltButton"
             android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:background="@android:color/transparent"
-            android:visibility="invisible"
-            app:layout_constraintBottom_toBottomOf="@+id/linearLayout"
+            android:layout_height="@dimen/tilt_button_height"
+            android:layout_marginStart="@dimen/controls_half_gap"
+            android:layout_marginEnd="@dimen/controls_margin"
+            android:text="@string/tilt"
+            app:icon="@drawable/ic_tilt_right"
+            app:iconGravity="textEnd"
+            app:layout_constraintBottom_toBottomOf="@id/controlsArea"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/tilt_bottom" />
+
+        <!-- A second "tilt up" button, for the right hand: landscape only -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/tilt_up_right"
+            style="@style/Widget.SpaceCadetPinball.TiltButton"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/tilt_button_height"
+            android:text="@string/tilt"
+            android:visibility="gone"
+            app:icon="@drawable/ic_tilt_up"
+            app:iconGravity="textStart"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/linearLayout"
-            app:rippleColor="@android:color/transparent" />
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- Covers the flipper buttons while the ball waits in the plunger lane (if enabled) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/plunger"
+            style="@style/Widget.SpaceCadetPinball.PlungerButton"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:text="@string/plunger"
+            android:visibility="invisible"
+            app:layout_constraintBottom_toBottomOf="@id/left"
+            app:layout_constraintEnd_toEndOf="@id/right"
+            app:layout_constraintStart_toStartOf="@id/left"
+            app:layout_constraintTop_toTopOf="@id/left" />
+
+        <!-- The score, right above the table -->
+        <TextView
+            android:id="@+id/txtscore"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:textAlignment="center"
+            android:textAppearance="@style/TextAppearance.AppCompat.Body2"
+            android:textColor="@color/white"
+            android:textSize="24sp"
+            app:layout_constraintBottom_toTopOf="@id/ballstxt"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            tools:text="10000000" />
+
+        <TextView
+            android:id="@+id/ballstxt"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/controls_gap"
+            android:gravity="center_horizontal"
+            android:textAlignment="center"
+            android:textAppearance="@style/TextAppearance.AppCompat.Body2"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            app:layout_constraintBottom_toTopOf="@id/gameArea"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            tools:text="text box" />
 
         <ImageButton
             android:id="@+id/playpause"
@@ -124,21 +271,6 @@
             tools:text="text box" />
 
         <TextView
-            android:id="@+id/ballstxt"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="32dp"
-            android:gravity="center_horizontal"
-            android:textAlignment="center"
-            android:textAppearance="@style/TextAppearance.AppCompat.Body2"
-            android:textColor="@color/white"
-            android:textSize="14sp"
-            app:layout_constraintBottom_toTopOf="@+id/tilt_bottom"
-            app:layout_constraintEnd_toEndOf="@+id/txtscore"
-            app:layout_constraintStart_toStartOf="@+id/txtscore"
-            tools:text="text box" />
-
-        <TextView
             android:id="@+id/infotxt"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -154,20 +286,6 @@
             app:layout_constraintStart_toEndOf="@+id/replay"
             app:layout_constraintTop_toTopOf="parent"
             tools:text="text box" />
-
-        <TextView
-            android:id="@+id/txtscore"
-            android:layout_width="150dp"
-            android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
-            android:textAlignment="center"
-            android:textAppearance="@style/TextAppearance.AppCompat.Body2"
-            android:textColor="@color/white"
-            android:textSize="24sp"
-            app:layout_constraintBottom_toTopOf="@+id/ballstxt"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            tools:text="10000000" />
 
         <ImageButton
             android:id="@+id/settingsbtn"

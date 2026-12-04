@@ -43,6 +43,7 @@ public class MainActivity extends SDLActivity {
     private static final String TAG = "MainActivity";
 
     private ActivityMainBinding mBinding;
+    private GameControls mControls;
     private Handler plungerTimer;
     private boolean isGameReady = false;
     private boolean isPlaying = true;
@@ -81,62 +82,27 @@ public class MainActivity extends SDLActivity {
 
         mBinding = ActivityMainBinding.inflate(getLayoutInflater(), mLayout, false);
         setUpGameLayout(mLayout, mBinding.getRoot());
+        mControls = new GameControls(this, mBinding);
+        mControls.setLandscape(getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE);
 
         bottomSheetBehavior = BottomSheetBehavior.from(mBinding.bottomsheet);
         bottomSheetBehavior.setState(BottomSheetBehavior.STATE_HIDDEN);
 
-        mBinding.left.setOnTouchListener((v1, event) -> {
-            v1.performClick();
-            if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                SDLActivity.onNativeKeyDown(KeyEvent.KEYCODE_Z);
-            }
-            if (event.getAction() == MotionEvent.ACTION_UP) {
-                SDLActivity.onNativeKeyUp(KeyEvent.KEYCODE_Z);
-            }
-            return false;
-        });
-
-
-        mBinding.right.setOnTouchListener((v1, event) -> {
-            v1.performClick();
-            if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                SDLActivity.onNativeKeyDown(KeyEvent.KEYCODE_SLASH);
-            }
-            if (event.getAction() == MotionEvent.ACTION_UP) {
-                SDLActivity.onNativeKeyUp(KeyEvent.KEYCODE_SLASH);
-            }
-            return false;
-        });
-
-
-        mBinding.plunger.setOnTouchListener((v1, event) -> {
-            v1.performClick();
-            if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                SDLActivity.onNativeKeyDown(KeyEvent.KEYCODE_SPACE);
-            }
-            if (event.getAction() == MotionEvent.ACTION_UP) {
-                SDLActivity.onNativeKeyUp(KeyEvent.KEYCODE_SPACE);
-            }
-            return false;
-        });
-
-
-        mBinding.bottomPlunger.setOnTouchListener((v1, event) -> {
-            v1.performClick();
-            if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                SDLActivity.onNativeKeyDown(KeyEvent.KEYCODE_SPACE);
-            }
-            if (event.getAction() == MotionEvent.ACTION_UP) {
-                SDLActivity.onNativeKeyUp(KeyEvent.KEYCODE_SPACE);
-            }
-            return false;
-        });
+        // The game's keyboard controls
+        sendKeyWhilePressed(mBinding.left, KeyEvent.KEYCODE_Z);
+        sendKeyWhilePressed(mBinding.right, KeyEvent.KEYCODE_SLASH);
+        sendKeyWhilePressed(mBinding.plunger, KeyEvent.KEYCODE_SPACE);
+        sendKeyWhilePressed(mBinding.bottomPlunger, KeyEvent.KEYCODE_SPACE);
+        sendKeyWhilePressed(mBinding.tiltLeft, KeyEvent.KEYCODE_X);
+        sendKeyWhilePressed(mBinding.tiltRight, KeyEvent.KEYCODE_PERIOD);
+        sendKeyWhilePressed(mBinding.tiltBottom, KeyEvent.KEYCODE_DPAD_UP);
+        sendKeyWhilePressed(mBinding.tiltUpRight, KeyEvent.KEYCODE_DPAD_UP);
 
         mBinding.replay.setOnLongClickListener(view -> {
             SDLActivity.onNativeKeyDown(KeyEvent.KEYCODE_F2);
             SDLActivity.onNativeKeyUp(KeyEvent.KEYCODE_F2);
             PrefsHelper.setCheatsUsed(false);
-            mBinding.cheatAlert.setVisibility(View.INVISIBLE);
+            mControls.setCheatAlertShown(false);
             return true;
         });
 
@@ -157,40 +123,6 @@ public class MainActivity extends SDLActivity {
 
         mBinding.replay.setOnClickListener(view -> {
             Toast.makeText(getContext(), R.string.restartprompt, Toast.LENGTH_SHORT).show();
-        });
-
-
-        mBinding.tiltLeft.setOnTouchListener((v1, event) -> {
-            v1.performClick();
-            if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                SDLActivity.onNativeKeyDown(KeyEvent.KEYCODE_X);
-            }
-            if (event.getAction() == MotionEvent.ACTION_UP) {
-                SDLActivity.onNativeKeyUp(KeyEvent.KEYCODE_X);
-            }
-            return false;
-        });
-
-        mBinding.tiltRight.setOnTouchListener((v1, event) -> {
-            v1.performClick();
-            if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                SDLActivity.onNativeKeyDown(KeyEvent.KEYCODE_PERIOD);
-            }
-            if (event.getAction() == MotionEvent.ACTION_UP) {
-                SDLActivity.onNativeKeyUp(KeyEvent.KEYCODE_PERIOD);
-            }
-            return false;
-        });
-
-        mBinding.tiltBottom.setOnTouchListener((v1, event) -> {
-            v1.performClick();
-            if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                SDLActivity.onNativeKeyDown(KeyEvent.KEYCODE_DPAD_UP);
-            }
-            if (event.getAction() == MotionEvent.ACTION_UP) {
-                SDLActivity.onNativeKeyUp(KeyEvent.KEYCODE_DPAD_UP);
-            }
-            return false;
         });
 
         mBinding.settingsbtn.setOnClickListener(view -> {
@@ -217,6 +149,32 @@ public class MainActivity extends SDLActivity {
         RelativeLayout.LayoutParams layoutParams = new RelativeLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         sdlLayout.addView(controls, layoutParams);
         controls.bringToFront();
+    }
+
+    /**
+     * Makes {@code control} hold down a key of the game's keyboard controls for as long as it is
+     * pressed. Several controls can be held down at once, with a finger on each.
+     */
+    @SuppressLint("ClickableViewAccessibility") // the control still handles the touch, clicks included
+    private static void sendKeyWhilePressed(View control, int keyCode) {
+        control.setOnTouchListener((view, event) -> {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    SDLActivity.onNativeKeyDown(keyCode);
+                    // Show the press at once, rather than after the short delay that views get
+                    // within a scrollable layout (as the bottom sheet's CoordinatorLayout counts)
+                    view.drawableHotspotChanged(event.getX(), event.getY());
+                    view.setPressed(true);
+                    break;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    SDLActivity.onNativeKeyUp(keyCode);
+                    break;
+                default:
+                    break;
+            }
+            return false;
+        });
     }
 
     private void copyAssets(File filesDir) {
@@ -282,14 +240,14 @@ public class MainActivity extends SDLActivity {
         @Override
         public void onBallInPlungerChanged(boolean isBallInPlunger) {
             if (PrefsHelper.getFullScreenPlunger()) {
-                runOnUiThread(() -> mBinding.plunger.setVisibility(isBallInPlunger ? View.VISIBLE : View.INVISIBLE));
+                runOnUiThread(() -> mControls.setPlungerShown(isBallInPlunger));
                 if (isBallInPlunger) {
                     plungerTimer = new Handler(Looper.getMainLooper());
                     plungerTimer.postDelayed(() -> runOnUiThread(() -> {
                         if (PrefsHelper.getPlungerPopup()) {
                             Toast.makeText(getContext(), R.string.plungerhint, Toast.LENGTH_LONG).show();
                         }
-                        mBinding.plunger.setVisibility(View.VISIBLE);
+                        mControls.setPlungerShown(true);
                     }), 3000);
                 } else {
                     if (plungerTimer != null) {
@@ -348,7 +306,7 @@ public class MainActivity extends SDLActivity {
         @Override
         public void onCheatsUsed() {
             PrefsHelper.setCheatsUsed(true);
-            runOnUiThread(() -> mBinding.cheatAlert.setVisibility(View.VISIBLE));
+            runOnUiThread(() -> mControls.setCheatAlertShown(true));
             runOnUiThread(() -> firebaseAnalytics.logEvent("cheat_used", null));
         }
 
@@ -415,86 +373,27 @@ public class MainActivity extends SDLActivity {
         if (PrefsHelper.getShouldShowBottomPlunger()) {
             PrefsHelper.setShouldShowBottomPlunger(false);
             bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
-            mBinding.plunger.setVisibility(View.INVISIBLE);
+            mControls.setPlungerShown(false);
         }
     }
 
     private void setTiltButtons() {
-        if (PrefsHelper.getTiltButtons()) {
-            mBinding.tiltLeft.setVisibility(View.VISIBLE);
-            mBinding.tiltRight.setVisibility(View.VISIBLE);
-            mBinding.tiltBottom.setVisibility(View.VISIBLE);
-        } else {
-            mBinding.tiltLeft.setVisibility(View.GONE);
-            mBinding.tiltRight.setVisibility(View.GONE);
-            mBinding.tiltBottom.setVisibility(View.GONE);
-        }
+        mControls.setTiltButtonsShown(PrefsHelper.getTiltButtons());
     }
 
     private void setCustomFonts() {
         if (PrefsHelper.getCustomFonts()) {
-            mBinding.ballstxt.setTypeface(ResourcesCompat.getFont(getContext(), R.font.bauhauscheavy));
-            mBinding.ballstxt.setTextColor(ResourcesCompat.getColor(getResources(), R.color.purple_200, getTheme()));
-            mBinding.txtscore.setTypeface(ResourcesCompat.getFont(getContext(), R.font.bauhauscheavy));
-            mBinding.txtscore.setTextColor(ResourcesCompat.getColor(getResources(), R.color.purple_200, getTheme()));
-            mBinding.infotxt.setTypeface(ResourcesCompat.getFont(getContext(), R.font.bauhauscheavy));
-            mBinding.infotxt.setTextColor(ResourcesCompat.getColor(getResources(), R.color.purple_200, getTheme()));
-            mBinding.missiontxt.setTypeface(ResourcesCompat.getFont(getContext(), R.font.bauhauscheavy));
-            mBinding.missiontxt.setTextColor(ResourcesCompat.getColor(getResources(), R.color.purple_200, getTheme()));
-            mBinding.plunger.setTypeface(ResourcesCompat.getFont(getContext(), R.font.bauhauscheavy));
-            // not editing the plunger because it's a button (and using its color as default color)
-            mBinding.bottomPlunger.setTypeface(ResourcesCompat.getFont(getContext(), R.font.bauhauscheavy));
-            mBinding.bottomPlunger.setTextColor(ResourcesCompat.getColor(getResources(), R.color.purple_200, getTheme()));
-            mBinding.tiltLeft.setTypeface(ResourcesCompat.getFont(getContext(), R.font.bauhauscheavy));
-            mBinding.tiltLeft.setTextColor(ResourcesCompat.getColor(getResources(), R.color.purple_200, getTheme()));
-            mBinding.tiltBottom.setTypeface(ResourcesCompat.getFont(getContext(), R.font.bauhauscheavy));
-            mBinding.tiltBottom.setTextColor(ResourcesCompat.getColor(getResources(), R.color.purple_200, getTheme()));
-            mBinding.tiltRight.setTypeface(ResourcesCompat.getFont(getContext(), R.font.bauhauscheavy));
-            mBinding.tiltRight.setTextColor(ResourcesCompat.getColor(getResources(), R.color.purple_200, getTheme()));
-            mBinding.left.setTypeface(ResourcesCompat.getFont(getContext(), R.font.bauhauscheavy));
-            mBinding.left.setTextColor(ResourcesCompat.getColor(getResources(), R.color.purple_200, getTheme()));
-            mBinding.right.setTypeface(ResourcesCompat.getFont(getContext(), R.font.bauhauscheavy));
-            mBinding.right.setTextColor(ResourcesCompat.getColor(getResources(), R.color.purple_200, getTheme()));
+            mControls.setFont(ResourcesCompat.getFont(getContext(), R.font.bauhauscheavy),
+                    ResourcesCompat.getColor(getResources(), R.color.purple_200, getTheme()));
         } else {
-            mBinding.ballstxt.setTypeface(Typeface.DEFAULT);
-            mBinding.ballstxt.setTextColor(Color.WHITE);
-            mBinding.txtscore.setTypeface(Typeface.DEFAULT);
-            mBinding.txtscore.setTextColor(Color.WHITE);
-            mBinding.infotxt.setTypeface(Typeface.DEFAULT);
-            mBinding.infotxt.setTextColor(Color.WHITE);
-            mBinding.missiontxt.setTypeface(Typeface.DEFAULT);
-            mBinding.missiontxt.setTextColor(Color.WHITE);
-            mBinding.plunger.setTypeface(Typeface.DEFAULT);
-            mBinding.tiltLeft.setTypeface(Typeface.DEFAULT);
-            mBinding.tiltLeft.setTextColor(Color.WHITE);
-            mBinding.tiltBottom.setTypeface(Typeface.DEFAULT);
-            mBinding.tiltBottom.setTextColor(Color.WHITE);
-            mBinding.tiltRight.setTypeface(Typeface.DEFAULT);
-            mBinding.tiltRight.setTextColor(Color.WHITE);
-            mBinding.left.setTypeface(Typeface.DEFAULT);
-            mBinding.left.setTextColor(Color.WHITE);
-            mBinding.right.setTypeface(Typeface.DEFAULT);
-            mBinding.right.setTextColor(Color.WHITE);
-            mBinding.bottomPlunger.setTypeface(Typeface.DEFAULT);
-            mBinding.bottomPlunger.setTextColor(Color.WHITE);
+            mControls.setFont(Typeface.DEFAULT, Color.WHITE);
         }
     }
 
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-
-        if (newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            mBinding.infotxt.setVisibility(View.GONE);
-            mBinding.missiontxt.setVisibility(View.GONE);
-            mBinding.txtscore.setVisibility(View.GONE);
-            mBinding.ballstxt.setVisibility(View.GONE);
-        } else {
-            mBinding.infotxt.setVisibility(View.VISIBLE);
-            mBinding.missiontxt.setVisibility(View.VISIBLE);
-            mBinding.txtscore.setVisibility(View.VISIBLE);
-            mBinding.ballstxt.setVisibility(View.VISIBLE);
-        }
+        mControls.setLandscape(newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE);
     }
 
     @Override

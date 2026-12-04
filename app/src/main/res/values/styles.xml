@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- On-screen buttons of the game screen: outlined, on a dark fill, filling their whole bounds -->
+    <style name="Widget.SpaceCadetPinball.GameButton" parent="Widget.MaterialComponents.Button.OutlinedButton">
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:paddingLeft">6dp</item>
+        <item name="android:paddingRight">6dp</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.05</item>
+        <item name="backgroundTint">@color/flipper_button_background</item>
+        <item name="strokeColor">@color/purple_200</item>
+        <item name="strokeWidth">2dp</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="rippleColor">@color/game_button_ripple</item>
+        <item name="iconTint">@color/white</item>
+        <item name="iconPadding">2dp</item>
+        <item name="autoSizeTextType">uniform</item>
+        <item name="autoSizeMinTextSize">9sp</item>
+    </style>
+
+    <!-- The flipper buttons: big, right below the table -->
+    <style name="Widget.SpaceCadetPinball.FlipperButton" parent="Widget.SpaceCadetPinball.GameButton">
+        <item name="android:maxLines">1</item>
+        <item name="android:textSize">24sp</item>
+        <item name="autoSizeMaxTextSize">24sp</item>
+        <item name="strokeWidth">3dp</item>
+    </style>
+
+    <!-- Covers the flipper buttons while the ball waits in the plunger lane -->
+    <style name="Widget.SpaceCadetPinball.PlungerButton" parent="Widget.SpaceCadetPinball.FlipperButton">
+        <item name="backgroundTint">@color/plunger_button_background</item>
+        <item name="strokeColor">@color/plunger_button_stroke</item>
+    </style>
+
+    <!-- The tilt buttons, smaller, below the flipper buttons -->
+    <style name="Widget.SpaceCadetPinball.TiltButton" parent="Widget.SpaceCadetPinball.GameButton">
+        <item name="android:maxLines">2</item>
+        <item name="android:textSize">15sp</item>
+        <item name="autoSizeMaxTextSize">15sp</item>
+        <item name="backgroundTint">@color/tilt_button_background</item>
+        <item name="strokeColor">@color/tilt_button_stroke</item>
+        <item name="cornerRadius">12dp</item>
+    </style>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- On-screen controls of the game screen: activity_main.xml (portrait) and
+         activity_main_land_constraints.xml (landscape) -->
+    <dimen name="controls_margin">12dp</dimen>
+    <dimen name="controls_gap">8dp</dimen>
+    <dimen name="controls_half_gap">4dp</dimen>
+    <dimen name="tilt_button_height">56dp</dimen>
+    <!-- Portrait: the room for the flipper buttons (up to 160dp tall) and the tilt buttons below the
+         table, and the least room they get at the bottom of the screen, over the table if need be -->
+    <dimen name="controls_max_height">224dp</dimen>
+    <dimen name="controls_min_height">160dp</dimen>
+    <!-- Landscape: the least width of the columns of buttons left and right of the game -->
+    <dimen name="side_column_min_width">112dp</dimen>
+</resources>

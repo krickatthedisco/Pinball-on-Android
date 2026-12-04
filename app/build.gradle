@@ -21,7 +21,7 @@ android {
         applicationId = 'com.fexed.spacecadetpinball'
         minSdk = 24   // required by current Firebase; Android 7.0+
         targetSdk = 37
-        versionCode = 14
+        versionCode = 15
         // Keep '2.5': Settings compares versionName with the tag of the latest GitHub release
         // and would otherwise offer to "update" to the original 2.5 APK
         versionName = '2.5'

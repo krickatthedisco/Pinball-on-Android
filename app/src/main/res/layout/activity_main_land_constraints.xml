@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The constraints of the game screen's controls in landscape. This layout is never inflated:
+     the game screen handles rotation itself (it is not recreated), so GameControls loads these
+     constraints into a ConstraintSet and applies them to the views laid out from activity_main.xml.
+     It lists every view of activity_main.xml's "controls" ConstraintLayout, with the same id: keep
+     the two files in step. Visibility is set by GameControls. -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:background="@color/black">
+
+    <!-- Where the game draws its whole 600 x 416 picture (the table, then the score panel),
+         scaled to fit the height of the screen and centred -->
+    <Space
+        android:id="@+id/gameArea"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintDimensionRatio="W,600:416"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- For portrait only -->
+    <Space
+        android:id="@+id/belowGame"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/controls_gap"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/gameArea" />
+
+    <Space
+        android:id="@+id/controlsMinHeight"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/controls_min_height"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/controlsTop"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="top"
+        app:constraint_referenced_ids="belowGame,controlsMinHeight" />
+
+    <Space
+        android:id="@+id/controlsArea"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginBottom="@dimen/controls_gap"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHeight_max="@dimen/controls_max_height"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/controlsTop"
+        app:layout_constraintVertical_bias="0" />
+
+    <!-- The left buttons go in the column left of the game, which is at least
+         side_column_min_width wide (over the game, if need be)... -->
+    <Space
+        android:id="@+id/leftOfGame"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/controls_gap"
+        app:layout_constraintEnd_toStartOf="@id/gameArea"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <Space
+        android:id="@+id/minLeftColumn"
+        android:layout_width="@dimen/side_column_min_width"
+        android:layout_height="wrap_content"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/leftColumnEnd"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="end"
+        app:constraint_referenced_ids="leftOfGame,minLeftColumn" />
+
+    <!-- ...and the right ones in the column right of it -->
+    <Space
+        android:id="@+id/rightOfGame"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/controls_gap"
+        app:layout_constraintStart_toEndOf="@id/gameArea"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <Space
+        android:id="@+id/minRightColumn"
+        android:layout_width="@dimen/side_column_min_width"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/rightColumnStart"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="start"
+        app:constraint_referenced_ids="rightOfGame,minRightColumn" />
+
+    <!-- The flipper buttons fill their columns, between the top buttons and the tilt buttons -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/left"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="@dimen/controls_margin"
+        android:layout_marginTop="@dimen/controls_margin"
+        android:layout_marginBottom="@dimen/controls_gap"
+        android:text="@string/left"
+        app:layout_constraintBottom_toTopOf="@id/tilt_left"
+        app:layout_constraintEnd_toStartOf="@id/leftColumnEnd"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/playpause"
+        app:layout_goneMarginBottom="@dimen/controls_margin" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/right"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/controls_margin"
+        android:layout_marginEnd="@dimen/controls_margin"
+        android:layout_marginBottom="@dimen/controls_gap"
+        android:text="@string/right"
+        app:layout_constraintBottom_toTopOf="@id/tilt_right"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/rightColumnStart"
+        app:layout_constraintTop_toBottomOf="@id/playpause"
+        app:layout_goneMarginBottom="@dimen/controls_margin" />
+
+    <!-- Two tilt buttons at the bottom of each column: left and up, up and right -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/tilt_left"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/tilt_button_height"
+        android:layout_marginStart="@dimen/controls_margin"
+        android:layout_marginEnd="@dimen/controls_half_gap"
+        android:layout_marginBottom="@dimen/controls_margin"
+        android:text="@string/tilt"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/tilt_bottom"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/tilt_bottom"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/tilt_button_height"
+        android:layout_marginStart="@dimen/controls_half_gap"
+        android:layout_marginBottom="@dimen/controls_margin"
+        android:text="@string/tilt"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/leftColumnEnd"
+        app:layout_constraintStart_toEndOf="@id/tilt_left" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/tilt_up_right"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/tilt_button_height"
+        android:layout_marginEnd="@dimen/controls_half_gap"
+        android:layout_marginBottom="@dimen/controls_margin"
+        android:text="@string/tilt"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/tilt_right"
+        app:layout_constraintStart_toEndOf="@id/rightColumnStart" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/tilt_right"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/tilt_button_height"
+        android:layout_marginStart="@dimen/controls_half_gap"
+        android:layout_marginEnd="@dimen/controls_margin"
+        android:layout_marginBottom="@dimen/controls_margin"
+        android:text="@string/tilt"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/tilt_up_right" />
+
+    <!-- The plunger lane is on the right of the table: the plunger covers the right flipper button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/plunger"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:text="@string/plunger"
+        app:layout_constraintBottom_toBottomOf="@id/right"
+        app:layout_constraintEnd_toEndOf="@id/right"
+        app:layout_constraintStart_toStartOf="@id/right"
+        app:layout_constraintTop_toTopOf="@id/right" />
+
+    <!-- The texts are hidden in landscape, where the game shows its own score panel -->
+    <TextView
+        android:id="@+id/txtscore"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toTopOf="@id/ballstxt"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <TextView
+        android:id="@+id/ballstxt"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/controls_gap"
+        app:layout_constraintBottom_toTopOf="@id/gameArea"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <ImageButton
+        android:id="@+id/playpause"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        app:layout_constraintStart_toStartOf="@id/replay"
+        app:layout_constraintTop_toBottomOf="@id/replay"
+        tools:ignore="ContentDescription" />
+
+    <TextView
+        android:id="@+id/missiontxt"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        app:layout_constraintEnd_toEndOf="@id/infotxt"
+        app:layout_constraintStart_toStartOf="@id/infotxt"
+        app:layout_constraintTop_toBottomOf="@id/infotxt" />
+
+    <TextView
+        android:id="@+id/infotxt"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="8dp"
+        app:layout_constraintEnd_toStartOf="@id/settingsbtn"
+        app:layout_constraintStart_toEndOf="@id/replay"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageButton
+        android:id="@+id/settingsbtn"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="8dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:ignore="ContentDescription" />
+
+    <ImageButton
+        android:id="@+id/replay"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="8dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:ignore="ContentDescription" />
+
+    <ImageView
+        android:id="@+id/cheatAlert"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        app:layout_constraintBottom_toBottomOf="@id/playpause"
+        app:layout_constraintEnd_toEndOf="@id/settingsbtn"
+        app:layout_constraintStart_toStartOf="@id/settingsbtn"
+        app:layout_constraintTop_toBottomOf="@id/settingsbtn"
+        tools:ignore="ContentDescription" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
